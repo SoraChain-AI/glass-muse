@@ -99,17 +99,21 @@ export function AuthSection({ onDataUploaded }: AuthSectionProps) {
               type="file"
               accept=".zip"
               onChange={handleFileUpload}
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
               disabled={isUploading}
+              id="zip-upload-input"
             />
             <Button 
               variant="glass-accent" 
               size="lg" 
-              className="w-full relative"
+              className="w-full relative z-0 pointer-events-none"
               disabled={isUploading}
+              asChild
             >
-              <Upload className={`w-5 h-5 ${isUploading ? 'animate-spin' : ''}`} />
-              {isUploading ? 'Processing ZIP...' : 'Upload Instagram ZIP'}
+              <label htmlFor="zip-upload-input" className="pointer-events-auto cursor-pointer">
+                <Upload className={`w-5 h-5 ${isUploading ? 'animate-spin' : ''}`} />
+                {isUploading ? 'Processing ZIP...' : 'Upload Instagram ZIP'}
+              </label>
             </Button>
           </div>
 
