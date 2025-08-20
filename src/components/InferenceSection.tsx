@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Upload, Sparkles, Copy, RefreshCw, Edit3 } from 'lucide-react';
+import { Upload, Sparkles, Copy, RefreshCw, Edit3, ChevronLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import sorachainLogo from '@/assets/sorachain-logo.png';
 
 interface InferenceSectionProps {
   onBack: () => void;
@@ -59,23 +60,45 @@ export function InferenceSection({ onBack }: InferenceSectionProps) {
   };
 
   return (
-    <div className="min-h-screen p-8">
-      <div className="max-w-4xl mx-auto">
+    <div 
+      className="min-h-screen p-8 bg-gradient-backdrop relative overflow-hidden"
+      style={{
+        backgroundImage: 'url(src/assets/glass-hero-bg.jpg)',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed'
+      }}
+    >
+      {/* Background overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-sora-mint/5 to-sora-coral/10 backdrop-blur-[1px]" />
+      
+      <div className="max-w-4xl mx-auto relative z-10">
         {/* Header */}
-        <div className="glass-panel p-6 mb-8 animate-fade-in">
+        <div className="glass-panel w-full p-8 mb-8 animate-fade-in">
           <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-glass mb-2">
-                Generate Caption
-              </h2>
-              <p className="text-glass-muted">
-                Upload an image to generate a personalized caption
-              </p>
-            </div>
-            <Button variant="glass-secondary" onClick={onBack}>
-              ← Back to Gallery
+            <Button
+              variant="ghost"
+              onClick={onBack}
+              className="glass-button px-4 py-2"
+            >
+              <ChevronLeft className="w-4 h-4 mr-2" />
+              Back to Gallery
             </Button>
+            <div className="flex items-center gap-3">
+              <img 
+                src={sorachainLogo} 
+                alt="SoraChain AI" 
+                className="w-8 h-8 object-contain"
+              />
+              <h1 className="text-2xl font-bold text-glass">
+                <span className="bg-gradient-brand bg-clip-text text-transparent">SoraChain</span> Generator
+              </h1>
+            </div>
+            <div className="w-28" /> {/* Spacer for centering */}
           </div>
+          <p className="text-glass-muted text-center mt-4">
+            Upload an image to generate a personalized caption using your trained model
+          </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -128,12 +151,12 @@ export function InferenceSection({ onBack }: InferenceSectionProps) {
               <Button
                 variant="glass-primary"
                 size="lg"
-                className="w-full mt-4 animate-pulse-glow"
+                className="w-full mt-4 bg-gradient-brand hover:shadow-brand text-lg font-semibold py-4"
                 onClick={generateCaption}
                 disabled={isGenerating}
               >
-                <Sparkles className={`w-5 h-5 ${isGenerating ? 'animate-spin' : ''}`} />
-                {isGenerating ? 'Generating...' : 'Generate Caption'}
+                <Sparkles className={`w-6 h-6 ${isGenerating ? 'animate-spin' : ''}`} />
+                {isGenerating ? 'SoraChain AI Thinking...' : 'Generate with SoraChain AI'}
               </Button>
             )}
           </div>
@@ -203,13 +226,13 @@ export function InferenceSection({ onBack }: InferenceSectionProps) {
                   </Button>
                 </div>
 
-                <div className="glass-panel p-4 bg-primary/10 border border-primary/20">
+                <div className="glass-panel p-4 bg-gradient-brand/10 border border-sora-mint/30 shadow-brand">
                   <div className="flex items-center gap-2 mb-2">
-                    <Sparkles className="w-4 h-4 text-primary" />
-                    <span className="text-sm font-medium text-primary">AI Personalization Active</span>
+                    <img src={sorachainLogo} alt="SoraChain" className="w-5 h-5" />
+                    <span className="text-sm font-medium text-sora-mint-dark">SoraChain AI Personalization Active</span>
                   </div>
                   <p className="text-xs text-glass-muted">
-                    This caption was generated based on your Instagram posting style and preferences.
+                    This caption was generated using your trained SoraChain model, based on your unique Instagram posting style.
                   </p>
                 </div>
               </div>

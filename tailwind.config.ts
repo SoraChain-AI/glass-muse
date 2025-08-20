@@ -64,6 +64,14 @@ export default {
 					accent: 'hsl(var(--glass-accent))',
 					hover: 'hsl(var(--glass-hover))'
 				},
+				sora: {
+					mint: 'hsl(var(--sora-mint))',
+					coral: 'hsl(var(--sora-coral))',
+					navy: 'hsl(var(--sora-navy))',
+					'mint-light': 'hsl(var(--sora-mint-light))',
+					'coral-light': 'hsl(var(--sora-coral-light))',
+					'mint-dark': 'hsl(var(--sora-mint-dark))'
+				},
 				sidebar: {
 					DEFAULT: 'hsl(var(--sidebar-background))',
 					foreground: 'hsl(var(--sidebar-foreground))',
@@ -79,13 +87,17 @@ export default {
 				'gradient-glass': 'var(--gradient-glass)',
 				'gradient-glass-hover': 'var(--gradient-glass-hover)',
 				'gradient-primary': 'var(--gradient-primary)',
-				'gradient-backdrop': 'var(--gradient-backdrop)'
+				'gradient-coral': 'var(--gradient-coral)',
+				'gradient-backdrop': 'var(--gradient-backdrop)',
+				'gradient-brand': 'var(--gradient-brand)'
 			},
 			boxShadow: {
 				'glass': 'var(--shadow-glass)',
 				'glass-hover': 'var(--shadow-glass-hover)',
 				'primary': 'var(--shadow-primary)',
-				'glow': 'var(--shadow-glow)'
+				'coral': 'var(--shadow-coral)',
+				'glow': 'var(--shadow-glow)',
+				'brand': 'var(--shadow-brand)'
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
