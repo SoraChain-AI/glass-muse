@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Brain, CheckCircle2, ChevronLeft } from 'lucide-react';
-import sorachainLogo from '@/assets/sorachain-logo.png';
+import { Brain, CheckCircle2, Image as ImageIcon } from 'lucide-react';
 
 interface Post {
   id: string;
@@ -15,10 +14,9 @@ interface Post {
 interface DataGalleryProps {
   posts: Post[];
   onTrainingComplete: () => void;
-  goBack: () => void;
 }
 
-export function DataGallery({ posts, onTrainingComplete, goBack }: DataGalleryProps) {
+export function DataGallery({ posts, onTrainingComplete }: DataGalleryProps) {
   const [selectedPosts, setSelectedPosts] = useState<string[]>(posts.map(p => p.id));
   const [isTraining, setIsTraining] = useState(false);
   const [trainingProgress, setTrainingProgress] = useState(0);
@@ -58,71 +56,39 @@ export function DataGallery({ posts, onTrainingComplete, goBack }: DataGalleryPr
   };
 
   return (
-    <div 
-      className="min-h-screen p-8 bg-gradient-backdrop relative overflow-hidden"
-      style={{
-        backgroundImage: 'url(src/assets/glass-hero-bg.jpg)',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed'
-      }}
-    >
-      {/* Background overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-sora-mint/5 to-sora-coral/10 backdrop-blur-[1px]" />
-      
-      <div className="max-w-6xl mx-auto relative z-10">
+    <div className="min-h-screen p-8">
+      <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="glass-panel w-full p-8 mb-8 animate-fade-in">
-          <div className="flex items-center justify-between mb-6">
-            <Button
-              variant="ghost"
-              onClick={goBack}
-              className="glass-button px-4 py-2"
-            >
-              <ChevronLeft className="w-4 h-4 mr-2" />
-              Back
-            </Button>
-            <div className="flex items-center gap-3">
-              <img 
-                src={sorachainLogo} 
-                alt="SoraChain AI" 
-                className="w-8 h-8 object-contain"
-              />
-              <h1 className="text-2xl font-bold text-glass">
-                <span className="bg-gradient-brand bg-clip-text text-transparent">SoraChain</span> Training Data
-              </h1>
-            </div>
-            <div className="w-20" /> {/* Spacer for centering */}
-          </div>
-          
-          <p className="text-glass-muted mb-6 text-center">
+        <div className="glass-panel p-6 mb-8 animate-fade-in">
+          <h2 className="text-2xl font-bold text-glass mb-2">
+            Your Instagram Posts
+          </h2>
+          <p className="text-glass-muted mb-4">
             Select posts to train your personalized caption model
           </p>
           
-          <div className="flex items-center justify-center gap-6 mb-6">
-            <span className="text-glass font-medium">
+          <div className="flex items-center gap-4 mb-4">
+            <span className="text-sm text-glass-muted">
               {selectedPosts.length} of {posts.length} posts selected
             </span>
-            <Button variant="glass-secondary" size="sm" onClick={handleSelectAll} className="shadow-primary">
+            <Button variant="glass-secondary" size="sm" onClick={handleSelectAll}>
               Select All
             </Button>
-            <Button variant="glass-secondary" size="sm" onClick={handleDeselectAll} className="shadow-coral">
+            <Button variant="glass-secondary" size="sm" onClick={handleDeselectAll}>
               Deselect All
             </Button>
           </div>
 
           {selectedPosts.length > 0 && !isTraining && (
-            <div className="flex justify-center">
-              <Button 
-                variant="glass-primary" 
-                size="lg" 
-                onClick={handleTrainModel}
-                className="bg-gradient-brand hover:shadow-brand px-8 py-4 text-lg font-semibold"
-              >
-                <Brain className="w-6 h-6" />
-                Train SoraChain Model ({selectedPosts.length} posts)
-              </Button>
-            </div>
+            <Button 
+              variant="glass-primary" 
+              size="lg" 
+              onClick={handleTrainModel}
+              className="animate-pulse-glow"
+            >
+              <Brain className="w-5 h-5" />
+              Train Model ({selectedPosts.length} posts)
+            </Button>
           )}
 
           {isTraining && (

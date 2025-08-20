@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Instagram, Upload, Shield, Sparkles } from 'lucide-react';
-import sorachainLogo from '@/assets/sorachain-logo.png';
+import { Instagram, Upload } from 'lucide-react';
 
 interface AuthSectionProps {
   onDataUploaded: (data: any) => void;
@@ -58,71 +57,25 @@ export function AuthSection({ onDataUploaded }: AuthSectionProps) {
   };
 
   return (
-    <div 
-      className="flex flex-col items-center justify-center min-h-screen p-8 bg-gradient-backdrop relative overflow-hidden"
-      style={{
-        backgroundImage: 'url(src/assets/glass-hero-bg.jpg)',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed'
-      }}
-    >
-      {/* Animated background elements */}
-      <div className="absolute inset-0 bg-gradient-to-br from-sora-mint/5 to-sora-coral/10 backdrop-blur-[1px]" />
-      <div className="absolute top-20 left-20 w-32 h-32 bg-sora-mint/20 rounded-full blur-3xl animate-float" />
-      <div className="absolute bottom-32 right-32 w-40 h-40 bg-sora-coral/20 rounded-full blur-3xl animate-float" style={{animationDelay: '2s'}} />
-      
-      {/* Hero Content */}
-      <div className="glass-panel max-w-2xl w-full p-12 text-center animate-fade-in relative z-10">
+    <div className="flex flex-col items-center justify-center min-h-screen p-8">
+      <div className="glass-panel max-w-md w-full p-8 text-center animate-fade-in">
         <div className="mb-8">
-          <div className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-brand mb-6 shadow-brand">
-            <img 
-              src={sorachainLogo} 
-              alt="SoraChain AI" 
-              className="w-16 h-16 object-contain"
-            />
+          <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-primary flex items-center justify-center animate-pulse-glow">
+            <Instagram className="w-10 h-10 text-white" />
           </div>
-          <h1 className="text-4xl font-bold text-glass mb-2 tracking-tight">
-            <span className="bg-gradient-brand bg-clip-text text-transparent">SoraChain AI</span>
+          <h1 className="text-3xl font-bold text-glass mb-2">
+            Caption Generator
           </h1>
-          <h2 className="text-2xl font-medium text-glass mb-4">
-            Personalized Caption Generator
-          </h2>
-          <p className="text-xl text-glass-muted leading-relaxed">
-            Generate authentic captions using AI trained on your unique posting style
+          <p className="text-glass-muted">
+            Train AI on your Instagram style to generate personalized captions
           </p>
         </div>
-        
-        {/* Features */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="text-center">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-glass-accent mb-4 shadow-coral">
-              <Shield className="w-7 h-7 text-sora-mint" />
-            </div>
-            <h3 className="font-semibold text-glass mb-2">100% Private</h3>
-            <p className="text-sm text-glass-muted">All data secured locally on your device</p>
-          </div>
-          <div className="text-center">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-glass-accent mb-4 shadow-primary">
-              <Sparkles className="w-7 h-7 text-sora-coral" />
-            </div>
-            <h3 className="font-semibold text-glass mb-2">AI Powered</h3>
-            <p className="text-sm text-glass-muted">Advanced learning from your unique style</p>
-          </div>
-          <div className="text-center">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-glass-accent mb-4 shadow-glow">
-              <Instagram className="w-7 h-7 text-sora-mint-dark" />
-            </div>
-            <h3 className="font-semibold text-glass mb-2">Authentic Voice</h3>
-            <p className="text-sm text-glass-muted">Captions that truly sound like you</p>
-          </div>
-        </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4">
           <Button 
             variant="glass-primary" 
             size="lg" 
-            className="w-full bg-gradient-coral hover:shadow-coral"
+            className="w-full"
             disabled
           >
             <Instagram className="w-5 h-5" />
@@ -132,10 +85,10 @@ export function AuthSection({ onDataUploaded }: AuthSectionProps) {
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-sora-mint/30" />
+              <span className="w-full border-t border-white/20" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-gradient-glass px-4 py-2 text-glass backdrop-blur-sm rounded-full border border-sora-mint/20 shadow-glass">
+              <span className="bg-white/10 px-2 text-muted-foreground backdrop-blur-sm rounded-full border border-white/20">
                 Or upload your data
               </span>
             </div>
@@ -153,11 +106,11 @@ export function AuthSection({ onDataUploaded }: AuthSectionProps) {
             <Button 
               variant="glass-accent" 
               size="lg" 
-              className="w-full relative z-0 pointer-events-none bg-gradient-primary hover:shadow-brand"
+              className="w-full relative z-0 pointer-events-none"
               disabled={isUploading}
               asChild
             >
-              <label htmlFor="zip-upload-input" className="pointer-events-auto cursor-pointer flex items-center justify-center gap-3">
+              <label htmlFor="zip-upload-input" className="pointer-events-auto cursor-pointer">
                 <Upload className={`w-5 h-5 ${isUploading ? 'animate-spin' : ''}`} />
                 {isUploading ? 'Processing ZIP...' : 'Upload Instagram ZIP'}
               </label>

@@ -58,8 +58,7 @@ const Index = () => {
         {appState === 'gallery' && userData && (
           <DataGallery 
             posts={userData.posts} 
-            onTrainingComplete={handleTrainingComplete}
-            goBack={() => setAppState('auth')}
+            onTrainingComplete={handleTrainingComplete} 
           />
         )}
         
