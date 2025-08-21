@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Upload, Sparkles, Copy, RefreshCw, Edit3 } from 'lucide-react';
+import { Upload, Sparkles, Copy, RefreshCw, Edit3, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface InferenceSectionProps {
@@ -27,23 +27,48 @@ export function InferenceSection({ onBack }: InferenceSectionProps) {
     reader.readAsDataURL(file);
   };
 
-  const generateCaption = () => {
+  const generateCaption = async () => {
+    if (!uploadedImage) return;
+
     setIsGenerating(true);
     
-    // Simulate AI generation
-    setTimeout(() => {
-      const mockCaptions = [
-        "Living my best life ✨ Every moment is a new adventure waiting to be discovered #blessed #goodvibes #authentic",
-        "Coffee and contemplation ☕️ Starting the day with intention and gratitude #mindful #morningmood #coffeelover",
-        "Adventure awaits! 🌟 Never stop exploring the world around you - there's magic everywhere #wanderlust #explorer #lifeisbeautiful",
-        "Golden hour magic ✨ Nature never fails to amaze me with its incredible beauty #goldenhour #naturelover #grateful",
-        "Capturing moments that matter 📸 Life is made of these precious little experiences #photography #memories #present"
-      ];
+    try {
+      // Convert base64 image to blob for upload
+      const response = await fetch(uploadedImage);
+      const blob = await response.blob();
       
-      const randomCaption = mockCaptions[Math.floor(Math.random() * mockCaptions.length)];
-      setGeneratedCaption(randomCaption);
+      const formData = new FormData();
+      formData.append('image', blob, 'uploaded_image.jpg');
+
+      // Send image to inference API
+      const inferenceResponse = await fetch('/api/generate-caption', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!inferenceResponse.ok) {
+        throw new Error(`Inference failed: ${inferenceResponse.statusText}`);
+      }
+
+      const result = await inferenceResponse.json();
+      setGeneratedCaption(result.caption || 'Failed to generate caption');
+      
+      toast({
+        title: "Caption generated!",
+        description: "AI has created a personalized caption based on your Instagram style.",
+      });
+
+    } catch (error) {
+      console.error('Caption generation failed:', error);
+      setGeneratedCaption('Error: Failed to generate caption. Please try again.');
+      toast({
+        title: "Generation failed",
+        description: "Failed to generate caption. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
       setIsGenerating(false);
-    }, 2500);
+    }
   };
 
   const copyToClipboard = () => {
@@ -69,7 +94,7 @@ export function InferenceSection({ onBack }: InferenceSectionProps) {
                 Generate Caption
               </h2>
               <p className="text-glass-muted">
-                Upload an image to generate a personalized caption
+                Upload an image to generate a personalized caption using your trained model
               </p>
             </div>
             <Button variant="glass-secondary" onClick={onBack}>
@@ -132,8 +157,17 @@ export function InferenceSection({ onBack }: InferenceSectionProps) {
                 onClick={generateCaption}
                 disabled={isGenerating}
               >
-                <Sparkles className={`w-5 h-5 ${isGenerating ? 'animate-spin' : ''}`} />
-                {isGenerating ? 'Generating...' : 'Generate Caption'}
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Generating Caption...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-5 h-5" />
+                    Generate Caption
+                  </>
+                )}
               </Button>
             )}
           </div>
@@ -145,7 +179,7 @@ export function InferenceSection({ onBack }: InferenceSectionProps) {
             {isGenerating && (
               <div className="glass-panel p-6 animate-slide-up">
                 <div className="flex items-center gap-3 mb-4">
-                  <Sparkles className="w-5 h-5 text-primary animate-spin" />
+                  <Loader2 className="w-5 h-5 text-primary animate-spin" />
                   <span className="font-medium text-glass">AI is crafting your caption...</span>
                 </div>
                 <div className="space-y-3">
@@ -209,7 +243,7 @@ export function InferenceSection({ onBack }: InferenceSectionProps) {
                     <span className="text-sm font-medium text-primary">AI Personalization Active</span>
                   </div>
                   <p className="text-xs text-glass-muted">
-                    This caption was generated based on your Instagram posting style and preferences.
+                    This caption was generated using your personalized model trained on your Instagram data through federated learning.
                   </p>
                 </div>
               </div>

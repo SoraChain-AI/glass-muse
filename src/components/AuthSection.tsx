@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Instagram, Upload } from 'lucide-react';
+import { Instagram, Upload, Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+// import { BackendAPI } from '@/api/backend';
 
 interface AuthSectionProps {
   onDataUploaded: (data: any) => void;
@@ -8,52 +10,71 @@ interface AuthSectionProps {
 
 export function AuthSection({ onDataUploaded }: AuthSectionProps) {
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const { toast } = useToast();
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    console.log('File upload event triggered:', event);
     const file = event.target.files?.[0];
-    if (!file) return;
+    console.log('Selected file:', file);
+    if (!file) {
+      console.log('No file selected');
+      return;
+    }
+
+    if (!file.name.endsWith('.zip')) {
+      toast({
+        title: "Invalid file type",
+        description: "Please upload a ZIP file containing your Instagram data export.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setIsUploading(true);
-    
-    // Simulate processing ZIP file
-    setTimeout(() => {
-      // Mock Instagram data
-      const mockData = {
-        posts: [
-          {
-            id: '1',
-            imageUrl: 'https://images.unsplash.com/photo-1611262588024-d12430b98920?w=400&h=400&fit=crop',
-            caption: 'Living my best life ✨ #blessed #goodvibes',
-            likes: 342,
-            date: '2024-01-15'
-          },
-          {
-            id: '2',
-            imageUrl: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=400&h=400&fit=crop',
-            caption: 'Coffee and contemplation ☕️ Starting the day right',
-            likes: 128,
-            date: '2024-01-14'
-          },
-          {
-            id: '3',
-            imageUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&h=400&fit=crop',
-            caption: 'Adventure awaits! 🌟 Never stop exploring',
-            likes: 567,
-            date: '2024-01-13'
-          },
-          {
-            id: '4',
-            imageUrl: 'https://images.unsplash.com/photo-1533038590840-1cde6e668a91?w=400&h=400&fit=crop',
-            caption: 'Golden hour magic ✨ Nature never fails to amaze',
-            likes: 892,
-            date: '2024-01-12'
-          }
-        ]
-      };
+    setUploadProgress(0);
+
+    try {
+      // Upload file to preprocessing service
+      console.log('Creating FormData...');
+      const formData = new FormData();
+      formData.append('instagram_zip', file);
+      console.log('FormData created, file appended:', file.name);
       
-      onDataUploaded(mockData);
+      console.log('Making API call to backend...');
+      const response = await fetch('http://127.0.0.1:5000/api/preprocess-instagram', {
+        method: 'POST',
+        body: formData,
+      });
+      console.log('API response received:', response.status, response.statusText);
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+
+      setUploadProgress(100);
+
+      toast({
+        title: "Preprocessing completed!",
+        description: `Successfully processed ${result.posts?.length || 0} Instagram posts.`,
+      });
+
+      // Pass the processed data to parent component
+      onDataUploaded(result);
+
+    } catch (error) {
+      console.error('Upload failed:', error);
+      toast({
+        title: "Upload failed",
+        description: "Failed to process Instagram data. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
       setIsUploading(false);
-    }, 2000);
+      setUploadProgress(0);
+    }
   };
 
   return (
@@ -111,11 +132,29 @@ export function AuthSection({ onDataUploaded }: AuthSectionProps) {
               asChild
             >
               <label htmlFor="zip-upload-input" className="pointer-events-auto cursor-pointer">
-                <Upload className={`w-5 h-5 ${isUploading ? 'animate-spin' : ''}`} />
-                {isUploading ? 'Processing ZIP...' : 'Upload Instagram ZIP'}
+                {isUploading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Processing... {Math.round(uploadProgress)}%
+                  </>
+                ) : (
+                  <>
+                    <Upload className="w-5 h-5" />
+                    Upload Instagram ZIP
+                  </>
+                )}
               </label>
             </Button>
           </div>
+
+          {isUploading && (
+            <div className="w-full bg-white/20 rounded-full h-2 overflow-hidden">
+              <div 
+                className="h-full bg-gradient-primary transition-all duration-300 rounded-full"
+                style={{ width: `${uploadProgress}%` }}
+              />
+            </div>
+          )}
 
           <p className="text-xs text-glass-muted mt-4">
             Download your Instagram data from Settings → Privacy → Download Your Information

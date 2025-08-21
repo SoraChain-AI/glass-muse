@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Brain, CheckCircle2, Image as ImageIcon } from 'lucide-react';
+import { Brain, CheckCircle2, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 interface Post {
   id: string;
@@ -20,6 +21,8 @@ export function DataGallery({ posts, onTrainingComplete }: DataGalleryProps) {
   const [selectedPosts, setSelectedPosts] = useState<string[]>(posts.map(p => p.id));
   const [isTraining, setIsTraining] = useState(false);
   const [trainingProgress, setTrainingProgress] = useState(0);
+  const [trainingStatus, setTrainingStatus] = useState('');
+  const { toast } = useToast();
 
   const handleSelectPost = (postId: string, checked: boolean) => {
     setSelectedPosts(prev => 
@@ -37,22 +40,90 @@ export function DataGallery({ posts, onTrainingComplete }: DataGalleryProps) {
     setSelectedPosts([]);
   };
 
-  const handleTrainModel = () => {
+  const handleTrainModel = async () => {
+    if (selectedPosts.length === 0) {
+      toast({
+        title: "No posts selected",
+        description: "Please select at least one post to train the model.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsTraining(true);
     setTrainingProgress(0);
+    setTrainingStatus('Initializing federated learning...');
 
-    // Simulate training progress
-    const interval = setInterval(() => {
-      setTrainingProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setIsTraining(false);
-          onTrainingComplete();
-          return 100;
-        }
-        return prev + Math.random() * 15;
+    try {
+      // Start federated learning training
+      const response = await fetch('/api/start-training', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          selectedPosts: selectedPosts,
+          totalPosts: posts.length,
+        }),
       });
-    }, 200);
+
+      if (!response.ok) {
+        throw new Error(`Training failed: ${response.statusText}`);
+      }
+
+      const result = await response.json();
+      
+      // Start progress monitoring
+      const progressInterval = setInterval(async () => {
+        try {
+          const statusResponse = await fetch('/api/training-status');
+          if (statusResponse.ok) {
+            const status = await statusResponse.json();
+            setTrainingProgress(status.progress || 0);
+            setTrainingStatus(status.status || 'Training in progress...');
+            
+            if (status.progress >= 100 || status.completed) {
+              clearInterval(progressInterval);
+              setIsTraining(false);
+              setTrainingStatus('Training completed successfully!');
+              
+              toast({
+                title: "Training completed!",
+                description: "Your personalized caption model is ready for inference.",
+              });
+              
+              onTrainingComplete();
+            }
+          }
+        } catch (error) {
+          console.error('Failed to get training status:', error);
+        }
+      }, 2000);
+
+      // Set a timeout to prevent infinite waiting
+      setTimeout(() => {
+        clearInterval(progressInterval);
+        if (isTraining) {
+          setIsTraining(false);
+          setTrainingStatus('Training timeout - please check server logs');
+          toast({
+            title: "Training timeout",
+            description: "Training took longer than expected. Please check the server status.",
+            variant: "destructive",
+          });
+        }
+      }, 300000); // 5 minutes timeout
+
+    } catch (error) {
+      console.error('Training failed:', error);
+      setIsTraining(false);
+      setTrainingStatus('Training failed');
+      toast({
+        title: "Training failed",
+        description: "Failed to start federated learning training. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -64,7 +135,7 @@ export function DataGallery({ posts, onTrainingComplete }: DataGalleryProps) {
             Your Instagram Posts
           </h2>
           <p className="text-glass-muted mb-4">
-            Select posts to train your personalized caption model
+            Select posts to train your personalized caption model using federated learning
           </p>
           
           <div className="flex items-center gap-4 mb-4">
@@ -87,24 +158,27 @@ export function DataGallery({ posts, onTrainingComplete }: DataGalleryProps) {
               className="animate-pulse-glow"
             >
               <Brain className="w-5 h-5" />
-              Train Model ({selectedPosts.length} posts)
+              Start Federated Learning Training ({selectedPosts.length} posts)
             </Button>
           )}
 
           {isTraining && (
             <div className="glass-card p-4 animate-slide-up">
               <div className="flex items-center gap-3 mb-3">
-                <Brain className="w-5 h-5 text-primary animate-spin" />
+                <Loader2 className="w-5 h-5 text-primary animate-spin" />
                 <span className="font-medium text-glass">Training Model...</span>
               </div>
-              <div className="w-full bg-white/20 rounded-full h-2 overflow-hidden">
+              <div className="w-full bg-white/20 rounded-full h-2 overflow-hidden mb-3">
                 <div 
                   className="h-full bg-gradient-primary transition-all duration-300 rounded-full"
                   style={{ width: `${trainingProgress}%` }}
                 />
               </div>
-              <p className="text-sm text-glass-muted mt-2">
+              <p className="text-sm text-glass-muted mb-2">
                 {Math.round(trainingProgress)}% complete
+              </p>
+              <p className="text-xs text-glass-muted">
+                {trainingStatus}
               </p>
             </div>
           )}
